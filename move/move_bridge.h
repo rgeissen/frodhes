@@ -1469,6 +1469,13 @@ static int mb_get(const char *key, char *buf, int n)
     if (!atomic_load_explicit(&mb.ready, memory_order_acquire) && strcmp(key, "chain_params") && strcmp(key, MB_PAGES_KEY))
         return -1;                       /* (the worker still boots the app: nothing of it to read yet) */
     if (!strcmp(key, "state")) return mb_state_get(buf, n);
+    /* Modulation, live: where the FX filter has its FREQ now (the LFO's sweep and its glide, fx.c fl_pos: 516 a FREQ step),
+     * in p_fl_freq's own units (0..127); {} while the engine is quiet or the filter is OFF */
+    if (!strcmp(key, "live_mod")) {
+        if (eng_quiet() || !fl_was_on || !fx_p[FXP_FL_TYPE]) return snprintf(buf, (size_t)n, "{}");
+        double f = fl_pos / 516.0;
+        return snprintf(buf, (size_t)n, "{\"p_fl_freq\":%.2f}", f < 0.0 ? 0.0 : f > 127.0 ? 127.0 : f);
+    }
     if ((i = mb_key_find(key)) >= 0) return mb_wire_text(&MOVE_KEYS[i], buf, n);
     if (!strcmp(key, MOVE_SCREEN_KEY)) return snprintf(buf, (size_t)n, "%s", MOVE_SCREEN_VALUE);   /* PAGES' value line */
     if (!strcmp(key, MOVE_GATE_KEY)) return snprintf(buf, (size_t)n, "%u", mb_engine());
