@@ -369,6 +369,7 @@ static inline __attribute__((always_inline)) int32_t osc_sine(uint32_t ph)   /* 
  * ~190 us of the audio block at the worst case). FREQ 30 Hz .. 16 kHz (log), RESO Q 0.707 .. 20, LFO moves FREQ by up to
  * +-4 octaves. Coefficients every 8 samples (the cutoff smoothed every 32), 32-bit division only (two partial quotients). */
 static uint32_t lfo_ph, lfo_rnd = 0x9E3779B9u;
+/* (fl_pos, where the cutoff is now, is also read by the Move bridge's get_param("live_mod"): FREQ = fl_pos / 516) */
 static int32_t lfo_sh, fl_ic[2], fl_op, fl_pos = 127 * 516;
 static uint8_t fl_was_on, fl_type;                 /* fl_type: the TYPE the filter runs (it glides to dry before
                                                      * it takes another one, or stops for OFF: the bug hunt, 2026-10-25,
